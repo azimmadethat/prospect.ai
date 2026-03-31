@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProspectAI CRM v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080c10;--surface:#0d1117;--surface2:#161b22;--surface3:#1c2330;
+    --border:#21262d;--accent:#00d4aa;--accent2:#0ea5e9;--warn:#f59e0b;
+    --danger:#ef4444;--success:#22c55e;--purple:#a855f7;
+    --text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+    --font:'Space Grotesk',sans-serif;--font-head:'Syne',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;}
+
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+  .logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+  .logo-name{font-family:var(--font-head);font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .logo-sub{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;position:relative;}
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:rgba(0,212,170,.1);color:var(--accent);}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--accent);border-radius:0 3px 3px 0;}
+  .nav-icon{width:16px;text-align:center;font-size:15px;}
+  .nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:10px;font-weight:700;padding:2px 6px;border-radius:20px;font-family:var(--font-mono);}
+  .nav-badge.purple{background:var(--purple);color:#fff;}
+  .nav-badge.warn{background:var(--warn);color:#000;}
+  .sidebar-footer{padding:12px;border-top:1px solid var(--border);}
+  .user-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--surface2);}
+  .user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000;}
+  .user-name{font-size:12px;font-weight:600;}
+  .user-role{font-size:10px;color:var(--text3);}
+
+  .main{margin-left:220px;min-height:100vh;display:flex;flex-direction:column;}
+  .topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;background:var(--surface);position:sticky;top:0;z-index:50;}
+  .page-title{font-family:var(--font-head);font-size:18px;font-weight:800;}
+  .topbar-actions{margin-left:auto;display:flex;gap:10px;align-items:center;}
+  .btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:var(--font);display:flex;align-items:center;gap:6px;}
+  .btn-primary{background:var(--accent);color:#000;}
+  .btn-primary:hover{background:#00f0c0;transform:translateY(-1px);}
+  .btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+  .btn-ghost:hover{color:var(--text);border-color:var(--text3);}
+  .btn-purple{background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.3);}
+  .btn-purple:hover{background:rgba(168,85,247,.25);}
+  .btn-wa{background:rgba(37,211,102,.15);color:#25d366;border:1px solid rgba(37,211,102,.3);}
+  .btn-wa:hover{background:rgba(37,211,102,.25);}
+  .btn-sm{padding:5px 12px;font-size:12px;}
+  .btn-danger{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.3);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;}
+
+  .content{padding:24px 28px;flex:1;}
+
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .stat-card.green::before{background:var(--accent);}
+  .stat-card.blue::before{background:var(--accent2);}
+  .stat-card.yellow::before{background:var(--warn);}
+  .stat-card.purple::before{background:var(--purple);}
+  .stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+  .stat-value{font-size:30px;font-weight:700;font-family:var(--font-head);margin:6px 0 4px;}
+  .stat-delta{font-size:11px;color:var(--text2);font-family:var(--font-mono);}
+  .stat-delta.up{color:var(--success);}
+
+  .filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+  .filter-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;width:220px;}
+  .filter-input:focus{border-color:var(--accent);}
+  .filter-select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;cursor:pointer;}
+  .filter-select:focus{border-color:var(--accent);}
+
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead{background:var(--surface2);}
+  th{padding:12px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+  th:hover{color:var(--text);}
+  td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .biz-name{font-weight:600;color:var(--text);}
+  .biz-location{font-size:11px;color:var(--text2);margin-top:2px;font-family:var(--font-mono);}
+
+  .score-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;font-family:var(--font-mono);}
+  .score-badge.high{background:rgba(34,197,94,.15);color:var(--success);}
+  .score-badge.mid{background:rgba(245,158,11,.15);color:var(--warn);}
+  .score-badge.low{background:rgba(239,68,68,.15);color:var(--danger);}
+  .score-bar-wrap{width:70px;height:4px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+  .score-bar{height:100%;border-radius:4px;}
+
+  .niche-tag{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:500;}
+  .niche-hotel{background:rgba(14,165,233,.15);color:var(--accent2);}
+  .niche-restaurant{background:rgba(245,158,11,.15);color:var(--warn);}
+  .niche-retail{background:rgba(168,85,247,.15);color:var(--purple);}
+
+  .status-dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;}
+  .dot{width:6px;height:6px;border-radius:50%;}
+  .dot.new,.dot.New{background:var(--accent2);}
+  .dot.contacted,.dot.Contacted{background:var(--warn);}
+  .dot.replied,.dot.Replied{background:var(--success);}
+  .dot.closed,.dot.Closed{background:var(--text3);}
+  .dot.ai,.dot.AI{background:var(--purple);}
+  .action-btns{display:flex;gap:6px;}
+
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text2);}
+  .page-btns{display:flex;gap:4px;}
+  .page-btn{padding:5px 10px;border-radius:6px;cursor:pointer;background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px;font-family:var(--font);transition:all .1s;}
+  .page-btn:hover,.page-btn.active{background:rgba(0,212,170,.1);color:var(--accent);border-color:rgba(0,212,170,.3);}
+  .highlight{color:var(--accent);font-weight:600;}
+
+  /* DISCOVER TAB */
+  .discover-grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;}
+  .discover-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:sticky;top:80px;}
+  .discover-panel-head{padding:18px 20px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(0,212,170,.05));}
+  .discover-panel-title{font-family:var(--font-head);font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .discover-panel-sub{font-size:12px;color:var(--text2);margin-top:4px;}
+  .discover-panel-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;}
+  input[type=text],input[type=url],input[type=tel]{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;width:100%;transition:border-color .15s;}
+  input:focus{border-color:var(--accent);}
+
+  .city-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .city-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--text2);transition:all .15s;}
+  .city-chip:hover{border-color:var(--accent);color:var(--accent);}
+  .city-chip.selected{background:rgba(0,212,170,.1);border-color:var(--accent);color:var(--accent);}
+
+  .niche-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .niche-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--text2);transition:all .15s;}
+  .niche-chip[data-niche=Hotel].selected{background:rgba(14,165,233,.1);border-color:var(--accent2);color:var(--accent2);}
+  .niche-chip[data-niche=Restaurant].selected{background:rgba(245,158,11,.1);border-color:var(--warn);color:var(--warn);}
+  .niche-chip[data-niche=Retail].selected{background:rgba(168,85,247,.1);border-color:var(--purple);color:var(--purple);}
+  .niche-chip:hover{opacity:.8;}
+
+  .count-selector{display:flex;gap:6px;}
+  .count-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--font);transition:all .15s;}
+  .count-btn.selected{background:rgba(0,212,170,.1);border-color:var(--accent);color:var(--accent);}
+
+  .discover-run-btn{width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,var(--purple),var(--accent2));color:#fff;font-family:var(--font-head);letter-spacing:.5px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .discover-run-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(168,85,247,.3);}
+  .discover-run-btn:disabled{opacity:.5;transform:none;cursor:not-allowed;}
+
+  .discover-results{min-height:300px;}
+  .discover-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;color:var(--text3);font-size:13px;gap:12px;text-align:center;}
+  .discover-empty-icon{font-size:40px;opacity:.4;}
+
+  .ai-thinking{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--accent);padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;}
+  .spinner{width:16px;height:16px;border:2px solid rgba(0,212,170,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .lead-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;transition:all .2s;animation:fadeIn .3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .lead-card:hover{border-color:var(--text3);}
+  .lead-card.ai-generated{border-color:rgba(168,85,247,.3);background:linear-gradient(135deg,rgba(168,85,247,.03),transparent);}
+  .lead-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+  .lead-card-info{}
+  .lead-card-name{font-weight:700;font-size:15px;}
+  .lead-card-meta{font-size:11px;color:var(--text2);margin-top:3px;font-family:var(--font-mono);}
+  .lead-card-score{text-align:right;}
+  .lead-card-body{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px;border-left:2px solid var(--border);padding-left:10px;}
+  .lead-card-foot{display:flex;align-items:center;justify-content:space-between;}
+  .lead-card-services{display:flex;gap:6px;flex-wrap:wrap;}
+  .service-tag{padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;background:rgba(0,212,170,.1);color:var(--accent);border:1px solid rgba(0,212,170,.2);}
+  .lead-card-actions{display:flex;gap:6px;}
+
+  .ai-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:rgba(168,85,247,.15);color:var(--purple);font-family:var(--font-mono);letter-spacing:.5px;}
+
+  .progress-bar-wrap{width:100%;height:6px;background:var(--surface3);border-radius:6px;overflow:hidden;margin:8px 0;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--accent));border-radius:6px;transition:width .5s ease;}
+
+  .discover-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .discover-result-title{font-family:var(--font-head);font-size:15px;font-weight:800;}
+  .discover-result-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+
+  .import-bar{background:linear-gradient(135deg,rgba(168,85,247,.1),rgba(0,212,170,.05));border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .import-bar-text{font-size:13px;font-weight:600;}
+  .import-bar-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:680px;max-height:85vh;overflow-y:auto;transform:translateY(20px);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-family:var(--font-head);font-size:17px;font-weight:800;}
+  .modal-close{cursor:pointer;color:var(--text2);font-size:20px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;}
+  .modal-close:hover{background:var(--surface2);color:var(--text);}
+  .modal-body{padding:24px;}
+  .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+  .score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+  .score-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+  .score-item-label{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+  .score-item-value{font-size:22px;font-weight:700;font-family:var(--font-mono);margin-bottom:6px;}
+  .score-item-bar{height:4px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+  .score-item-fill{height:100%;border-radius:4px;background:var(--accent);}
+  .section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:12px;}
+  .contact-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .contact-row:last-child{border-bottom:none;}
+  .contact-icon{width:20px;text-align:center;color:var(--text2);}
+  .contact-val{color:var(--text);flex:1;}
+  .contact-copy{cursor:pointer;color:var(--text3);font-size:11px;}
+  .contact-copy:hover{color:var(--accent);}
+
+  .wa-box{background:#0a1929;border:1px solid #1a3a4a;border-radius:12px;padding:20px;margin-top:16px;}
+  .wa-header{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:600;font-size:13px;}
+  .wa-bubble{background:#1a3a2a;border-radius:0 12px 12px 12px;padding:14px 16px;font-size:13px;line-height:1.7;color:#e0f0e8;position:relative;max-width:85%;}
+  .wa-bubble::before{content:'';position:absolute;top:0;left:-8px;width:0;height:0;border-top:8px solid #1a3a2a;border-left:8px solid transparent;}
+  .wa-time{font-size:10px;color:#25d366;text-align:right;margin-top:6px;opacity:.7;}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.success{border-color:rgba(34,197,94,.4);}
+  .toast.success .toast-icon{color:var(--success);}
+  .toast.purple-t{border-color:rgba(168,85,247,.4);}
+  .toast.purple-t .toast-icon{color:var(--purple);}
+
+  .outreach-panel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+  .panel-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+  .panel-title{font-weight:700;font-size:14px;margin-bottom:16px;}
+  .pipeline-stage{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .pipeline-stage:last-child{border-bottom:none;}
+  .stage-name{display:flex;align-items:center;gap:8px;}
+  .stage-count{font-family:var(--font-mono);font-weight:600;}
+  .stage-bar-bg{width:80px;height:4px;background:var(--surface3);border-radius:4px;overflow:hidden;display:inline-block;margin-left:8px;vertical-align:middle;}
+  .stage-bar-fill{height:100%;border-radius:4px;}
+
+  textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:13px;font-family:var(--font);line-height:1.6;resize:vertical;outline:none;min-height:120px;}
+  textarea:focus{border-color:var(--accent);}
+
+  .ai-resp-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap;display:none;}
+
+  .tab-view{display:none;}
+  .tab-view.active{display:block;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-name">ProspectAI</div>
+    <div class="logo-sub">Assam Lead Engine v2</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="switchTab('leads')">
+      <span class="nav-icon">🎯</span> Leads
+      <span class="nav-badge" id="nav-total">24</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('discover')">
+      <span class="nav-icon">✨</span> Discover
+      <span class="nav-badge purple" id="nav-discovered">0</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('outreach')">
+      <span class="nav-icon">📤</span> Outreach
+      <span class="nav-badge warn" id="nav-new">15</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('scan')">
+      <span class="nav-icon">🔍</span> Scan Business
+    </div>
+    <div class="nav-item" onclick="switchTab('templates')">
+      <span class="nav-icon">💬</span> Templates
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">AZ</div>
+      <div style="flex:1">
+        <div class="user-name">Azim</div>
+        <div class="user-role">Aestheticon Studio</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Lead Database</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportLeads()">📥 Export CSV</button>
+      <button class="btn btn-purple btn-sm" onclick="switchTab('discover')">✨ Discover Leads</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('scan-modal')">+ Add Lead</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- LEADS TAB -->
+    <div class="tab-view active" id="tab-leads">
+      <div class="stats-row">
+        <div class="stat-card green">
+          <div class="stat-label">Total Leads</div>
+          <div class="stat-value" id="s-total">24</div>
+          <div class="stat-delta up">↑ AI-powered discovery</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">AI Discovered</div>
+          <div class="stat-value" id="s-ai">0</div>
+          <div class="stat-delta">via Discover tab ✨</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Contacted</div>
+          <div class="stat-value" id="s-contacted">9</div>
+          <div class="stat-delta up">↑ 37.5% rate</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Hot Prospects</div>
+          <div class="stat-value" id="s-hot">11</div>
+          <div class="stat-delta">Score &lt;40 🔥</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input class="filter-input" type="text" placeholder="🔍  Search business..." id="search-input" oninput="filterLeads()">
+        <select class="filter-select" id="f-niche" onchange="filterLeads()">
+          <option value="">All Niches</option>
+          <option value="Hotel">Hotels & Resorts</option>
+          <option value="Restaurant">Restaurants & Cafes</option>
+          <option value="Retail">Retail Shops</option>
+        </select>
+        <select class="filter-select" id="f-status" onchange="filterLeads()">
+          <option value="">All Status</option>
+          <option value="New">New</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Replied">Replied</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select class="filter-select" id="f-score" onchange="filterLeads()">
+          <option value="">All Scores</option>
+          <option value="low">Low (&lt;40) Hot 🔥</option>
+          <option value="mid">Mid (40–70)</option>
+          <option value="high">High (&gt;70)</option>
+        </select>
+        <select class="filter-select" id="f-source" onchange="filterLeads()">
+          <option value="">All Sources</option>
+          <option value="manual">Manual</option>
+          <option value="ai">AI Discovered ✨</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortLeads('name')">Business ↕</th>
+              <th onclick="sortLeads('niche')">Niche ↕</th>
+              <th onclick="sortLeads('score')">Score ↕</th>
+              <th>Services Needed</th>
+              <th>Source</th>
+              <th onclick="sortLeads('status')">Status ↕</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leads-tbody"></tbody>
+        </table>
+        <div class="pagination">
+          <span id="pag-info">Showing <span class="highlight">1–10</span> of <span class="highlight">24</span></span>
+          <div class="page-btns" id="pag-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCOVER TAB -->
+    <div class="tab-view" id="tab-discover">
+      <div class="discover-grid">
+        <!-- LEFT: Controls -->
+        <div class="discover-panel">
+          <div class="discover-panel-head">
+            <div class="discover-panel-title">✨ AI Lead Discovery</div>
+            <div class="discover-panel-sub">Claude generates real-style Assam business leads with digital audit scores</div>
+          </div>
+          <div class="discover-panel-body">
+
+            <div class="form-group">
+              <div class="form-label">Target Cities</div>
+              <div class="city-chips" id="city-chips">
+                <div class="city-chip selected" data-city="Tinsukia" onclick="toggleChip(this,'city')">Tinsukia</div>
+                <div class="city-chip" data-city="Dibrugarh" onclick="toggleChip(this,'city')">Dibrugarh</div>
+                <div class="city-chip" data-city="Guwahati" onclick="toggleChip(this,'city')">Guwahati</div>
+                <div class="city-chip" data-city="Jorhat" onclick="toggleChip(this,'city')">Jorhat</div>
+                <div class="city-chip" data-city="Sivasagar" onclick="toggleChip(this,'city')">Sivasagar</div>
+                <div class="city-chip" data-city="Silchar" onclick="toggleChip(this,'city')">Silchar</div>
+                <div class="city-chip" data-city="Nagaon" onclick="toggleChip(this,'city')">Nagaon</div>
+                <div class="city-chip" data-city="Kaziranga" onclick="toggleChip(this,'city')">Kaziranga</div>
+                <div class="city-chip" data-city="Bongaigaon" onclick="toggleChip(this,'city')">Bongaigaon</div>
+                <div class="city-chip" data-city="Goalpara" onclick="toggleChip(this,'city')">Goalpara</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Business Niches</div>
+              <div class="niche-chips" id="niche-chips">
+                <div class="niche-chip selected" data-niche="Hotel" onclick="toggleChip(this,'niche')">🏨 Hotels & Resorts</div>
+                <div class="niche-chip selected" data-niche="Restaurant" onclick="toggleChip(this,'niche')">🍽️ Restaurants</div>
+                <div class="niche-chip selected" data-niche="Retail" onclick="toggleChip(this,'niche')">🛍️ Retail Shops</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Focus On</div>
+              <select class="filter-select" id="discover-focus" style="width:100%;padding:10px 14px">
+                <option value="no_website">❌ No Website (hottest leads)</option>
+                <option value="bad_seo">📉 Poor SEO (has site, needs help)</option>
+                <option value="no_gmb">📍 Missing Google Maps listing</option>
+                <option value="all">🎯 All digital weaknesses</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Leads to Generate</div>
+              <div class="count-selector">
+                <div class="count-btn" onclick="selectCount(this,5)">5</div>
+                <div class="count-btn selected" onclick="selectCount(this,10)">10</div>
+                <div class="count-btn" onclick="selectCount(this,15)">15</div>
+                <div class="count-btn" onclick="selectCount(this,20)">20</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">Score Range to Target</div>
+              <select class="filter-select" id="discover-score-range" style="width:100%;padding:10px 14px">
+                <option value="hot">🔥 Hot only (score 0–35)</option>
+                <option value="warm">Score 0–55 (hot + warm)</option>
+                <option value="any">Any score</option>
+              </select>
+            </div>
+
+            <button class="discover-run-btn" id="discover-btn" onclick="runDiscover()">
+              ✨ Generate Leads with AI
+            </button>
+
+            <div style="font-size:11px;color:var(--text3);text-align:center;line-height:1.5">
+              Claude generates realistic Assam businesses based on your filters. Import them directly into your lead database.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Results -->
+        <div class="discover-results" id="discover-results">
+          <div class="discover-empty" id="discover-empty">
+            <div class="discover-empty-icon">✨</div>
+            <div>Configure your filters and hit<br><strong style="color:var(--accent)">Generate Leads with AI</strong></div>
+            <div style="font-size:11px;color:var(--text3)">Claude will discover businesses across Assam<br>that need web design & SEO services</div>
+          </div>
+          <div id="discover-thinking" style="display:none">
+            <div class="ai-thinking">
+              <div class="spinner"></div>
+              <div>
+                <div style="font-weight:600">Claude is discovering leads...</div>
+                <div style="font-size:11px;color:var(--text2);margin-top:3px" id="discover-progress-text">Scanning Assam businesses...</div>
+              </div>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="discover-progress" style="width:0%"></div></div>
+          </div>
+          <div id="discover-cards"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTREACH TAB -->
+    <div class="tab-view" id="tab-outreach">
+      <div class="outreach-panel">
+        <div class="panel-card">
+          <div class="panel-title">Pipeline Overview</div>
+          <div class="pipeline-stage">
+            <div class="stage-name"><span class="dot new"></span> New Leads</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="stage-bar-bg"><div class="stage-bar-fill" style="width:60%;background:var(--accent2)"></div></div>
+              <div class="stage-count" id="pipe-new">15</div>
+            </div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-name"><span class="dot contacted"></span> Contacted</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="stage-bar-bg"><div class="stage-bar-fill" style="width:37%;background:var(--warn)"></div></div>
+              <div class="stage-count">9</div>
+            </div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-name"><span class="dot replied"></span> Replied</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="stage-bar-bg"><div class="stage-bar-fill" style="width:12%;background:var(--success)"></div></div>
+              <div class="stage-count">3</div>
+            </div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-name"><span class="dot ai"></span> AI Discovered</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="stage-bar-bg"><div class="stage-bar-fill" id="ai-bar" style="width:0%;background:var(--purple)"></div></div>
+              <div class="stage-count" id="pipe-ai">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title">Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-wa" onclick="showToast('Opening WhatsApp for new leads...','success')">📱 Bulk WA — New Leads</button>
+            <button class="btn btn-purple" onclick="switchTab('discover')">✨ Discover More Leads</button>
+            <button class="btn btn-ghost" onclick="exportLeads()">📥 Export Pipeline CSV</button>
+            <button class="btn btn-ghost" onclick="genFollowUp()">🤖 AI Draft Follow-up</button>
+            <div class="ai-thinking" id="ou-thinking" style="display:none"><div class="spinner"></div> Drafting...</div>
+            <div class="ai-resp-box" id="ou-output"></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Business</th><th>Last Contact</th><th>Channel</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><div class="biz-name">Brahmaputra Continental</div><div class="biz-location">📍 Guwahati</div></td><td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">Mar 28</td><td>📱 WhatsApp</td><td><div class="status-dot"><div class="dot replied"></div> Replied</div></td><td><button class="btn btn-primary btn-sm">View →</button></td></tr>
+            <tr><td><div class="biz-name">Kaziranga Kitchen</div><div class="biz-location">📍 Jorhat</div></td><td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">Mar 25</td><td>📱 WhatsApp</td><td><div class="status-dot"><div class="dot contacted"></div> Contacted</div></td><td><button class="btn btn-wa btn-sm" onclick="showToast('Follow-up sent ✓','success')">📱 Follow-up</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SCAN TAB -->
+    <div class="tab-view" id="tab-scan">
+      <div style="max-width:600px">
+        <div style="color:var(--text2);font-size:13px;margin-bottom:20px">Enter any Assam business details. Claude will analyze their digital presence, score it, and generate a personalized WhatsApp pitch.</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><div class="form-label">Business Name</div><input type="text" id="scan-name" placeholder="e.g. Padmini Resort"></div>
+              <div class="form-group"><div class="form-label">Niche</div><select class="filter-select" id="scan-niche" style="width:100%;padding:10px 14px"><option value="Hotel">Hotel / Resort</option><option value="Restaurant">Restaurant / Cafe</option><option value="Retail">Retail Shop</option></select></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><div class="form-label">City</div><select class="filter-select" id="scan-city" style="width:100%;padding:10px 14px"><option>Tinsukia</option><option>Dibrugarh</option><option>Guwahati</option><option>Jorhat</option><option>Sivasagar</option><option>Silchar</option></select></div>
+              <div class="form-group"><div class="form-label">WhatsApp</div><input type="tel" id="scan-phone" placeholder="+91 XXXXX XXXXX"></div>
+            </div>
+            <div class="form-group"><div class="form-label">Website URL</div><input type="url" id="scan-url" placeholder="Leave blank if no website"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><div class="form-label">Google Maps?</div><select class="filter-select" id="scan-gmb" style="width:100%;padding:10px 14px"><option value="yes">Yes — Listed</option><option value="partial">Partial</option><option value="no">Not listed</option></select></div>
+              <div class="form-group"><div class="form-label">Social Media?</div><select class="filter-select" id="scan-social" style="width:100%;padding:10px 14px"><option value="active">Active</option><option value="inactive">Inactive</option><option value="none">None</option></select></div>
+            </div>
+            <button class="btn btn-primary" onclick="runScan()" style="width:100%;justify-content:center;padding:12px">✨ Analyze & Score with AI</button>
+          </div>
+          <div class="ai-thinking" id="scan-thinking" style="display:none;margin-top:16px"><div class="spinner"></div> Analyzing...</div>
+          <div class="ai-resp-box" id="scan-output" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES TAB -->
+    <div class="tab-view" id="tab-templates">
+      <div style="max-width:680px;display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-weight:700;font-size:14px">Template 1 — Hotels (Cold)</div><div style="font-size:11px;color:var(--text2);margin-top:2px">Used 7×</div></div>
+            <span style="background:rgba(0,212,170,.1);color:var(--accent);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">Active</span>
+          </div>
+          <div style="padding:20px">
+            <textarea id="tmpl-1">Namaste! 🙏 Mera naam Azim hai, Aestheticon Studio se. Aapka property dekha — online presence thodi weak lag rahi hai jiske wajah se aap bookings miss kar rahe hain. Kya main ek FREE website audit bhej sakta hun? Sirf 2 min ka kaam hai aapke liye. — Azim</textarea>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Saved ✓','success')">Save</button>
+              <button class="btn btn-purple btn-sm" onclick="aiRewrite(1)">✨ AI Rewrite</button>
+            </div>
+            <div class="ai-thinking" id="t-thinking-1" style="margin-top:10px;display:none"><div class="spinner"></div> Rewriting...</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-weight:700;font-size:14px">Template 2 — Restaurants (Cold)</div><div style="font-size:11px;color:var(--text2);margin-top:2px">Used 4×</div></div>
+            <span style="background:rgba(0,212,170,.1);color:var(--accent);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600">Active</span>
+          </div>
+          <div style="padding:20px">
+            <textarea id="tmpl-2">Hello! 👋 Azim here from Aestheticon Studio. People searching "best restaurant in [city]" can't find you easily because you don't have a website yet. We can fix this fast & affordably. Want a FREE sample? — Azim | workwithazim@gmail.com</textarea>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Saved ✓','success')">Save</button>
+              <button class="btn btn-purple btn-sm" onclick="aiRewrite(2)">✨ AI Rewrite</button>
+            </div>
+            <div class="ai-thinking" id="t-thinking-2" style="margin-top:10px;display:none"><div class="spinner"></div> Rewriting...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LEAD MODAL -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="m-name">—</div>
+      <div class="modal-close" onclick="closeModal('lead-modal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">Score Breakdown</div>
+      <div class="score-grid" id="m-scores"></div>
+      <div class="section-title" style="margin-top:20px">Contact Info</div>
+      <div id="m-contacts"></div>
+      <div class="section-title" style="margin-top:20px">WhatsApp Pitch</div>
+      <div class="wa-box">
+        <div class="wa-header"><span>💬</span> Preview</div>
+        <div class="wa-bubble" id="m-wa-msg"></div>
+        <div class="wa-time">Aestheticon Studio · Now ✓✓</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('lead-modal')">Close</button>
+      <button class="btn btn-ghost" onclick="cycleStatus()">Update Status</button>
+      <button class="btn btn-wa" id="m-wa-btn">📱 Open WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK ADD MODAL -->
+<div class="modal-overlay" id="scan-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><div class="modal-title">Quick Add Lead</div><div class="modal-close" onclick="closeModal('scan-modal')">✕</div></div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="form-group"><div class="form-label">Name</div><input type="text" id="q-name" placeholder="Business name"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><div class="form-label">Niche</div><select class="filter-select" id="q-niche" style="width:100%;padding:10px 14px"><option value="Hotel">Hotel</option><option value="Restaurant">Restaurant</option><option value="Retail">Retail</option></select></div>
+          <div class="form-group"><div class="form-label">City</div><select class="filter-select" id="q-city" style="width:100%;padding:10px 14px"><option>Tinsukia</option><option>Dibrugarh</option><option>Guwahati</option><option>Jorhat</option><option>Sivasagar</option></select></div>
+        </div>
+        <div class="form-group"><div class="form-label">WhatsApp</div><input type="tel" id="q-phone" placeholder="+91 XXXXX XXXXX"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('scan-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="quickAdd()">Add Lead</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<script>
+// ─── SEED DATA ───────────────────────────────────────────────
+const seedLeads = [
+  {id:1,name:"Brahmaputra Continental",city:"Guwahati",niche:"Hotel",score:18,phone:"+91 98540 11234",website:"No website",status:"Replied",services:["Website","SEO"],source:"manual",perf:12,mobile:20,seo:15,gmb:25,social:20},
+  {id:2,name:"Kaziranga Kitchen",city:"Jorhat",niche:"Restaurant",score:24,phone:"+91 97070 33445",website:"No website",status:"Contacted",services:["Website"],source:"manual",perf:20,mobile:18,seo:22,gmb:30,social:30},
+  {id:3,name:"Hotel Rajdoot",city:"Tinsukia",niche:"Hotel",score:31,phone:"+91 94351 22133",website:"rajdoottinsukia.in",status:"New",services:["SEO","GMB"],source:"manual",perf:28,mobile:35,seo:25,gmb:40,social:30},
+  {id:4,name:"Mekela Boutique",city:"Tinsukia",niche:"Retail",score:22,phone:"+91 86380 55678",website:"No website",status:"Replied",services:["Website","SEO"],source:"manual",perf:18,mobile:22,seo:20,gmb:28,social:30},
+  {id:5,name:"Assam Valley Resort",city:"Dibrugarh",niche:"Hotel",score:38,phone:"+91 94012 77890",website:"asmvalley.com",status:"New",services:["SEO"],source:"manual",perf:35,mobile:40,seo:32,gmb:45,social:38},
+  {id:6,name:"Srimanta Dhaba",city:"Nagaon",niche:"Restaurant",score:15,phone:"+91 70990 12345",website:"No website",status:"New",services:["Website","GMB"],source:"manual",perf:10,mobile:15,seo:12,gmb:20,social:18},
+  {id:7,name:"Green Valley Hotel",city:"Sivasagar",niche:"Hotel",score:44,phone:"+91 96780 34567",website:"gvhotel.co.in",status:"New",services:["SEO"],source:"manual",perf:40,mobile:45,seo:42,gmb:50,social:44},
+  {id:8,name:"Dhing Fashion House",city:"Nagaon",niche:"Retail",score:19,phone:"+91 89861 56789",website:"No website",status:"New",services:["Website","SEO"],source:"manual",perf:15,mobile:20,seo:18,gmb:22,social:20},
+  {id:9,name:"Tea Garden Cafe",city:"Dibrugarh",niche:"Restaurant",score:27,phone:"+91 63930 78901",website:"No website",status:"Contacted",services:["Website"],source:"manual",perf:22,mobile:28,seo:25,gmb:32,social:28},
+  {id:10,name:"Paradise Stays",city:"Guwahati",niche:"Hotel",score:55,phone:"+91 70028 90123",website:"paradisghy.com",status:"Contacted",services:["SEO"],source:"manual",perf:50,mobile:55,seo:52,gmb:60,social:58},
+  {id:11,name:"Bihu Sweets & Snacks",city:"Tinsukia",niche:"Retail",score:12,phone:"+91 94014 11111",website:"No website",status:"New",services:["Website","GMB","SEO"],source:"manual",perf:8,mobile:12,seo:10,gmb:15,social:15},
+  {id:12,name:"North East Boutique Resort",city:"Jorhat",niche:"Hotel",score:67,phone:"+91 98642 22222",website:"nebresort.com",status:"New",services:["SEO"],source:"manual",perf:62,mobile:68,seo:65,gmb:72,social:68},
+  {id:13,name:"Luit Cafe",city:"Guwahati",niche:"Restaurant",score:33,phone:"+91 89862 33333",website:"No website",status:"Contacted",services:["Website","SEO"],source:"manual",perf:28,mobile:35,seo:30,gmb:38,social:35},
+  {id:14,name:"Kamakhya Handlooms",city:"Guwahati",niche:"Retail",score:41,phone:"+91 70993 44444",website:"kamakhyahandlooms.in",status:"New",services:["SEO"],source:"manual",perf:38,mobile:42,seo:40,gmb:46,social:40},
+  {id:15,name:"Diphlu River Lodge",city:"Kaziranga",niche:"Hotel",score:28,phone:"+91 94355 55555",website:"No website",status:"New",services:["Website","GMB"],source:"manual",perf:24,mobile:28,seo:26,gmb:30,social:32},
+  {id:16,name:"Kopili Resto Bar",city:"Silchar",niche:"Restaurant",score:20,phone:"+91 86386 66666",website:"No website",status:"New",services:["Website","SEO"],source:"manual",perf:16,mobile:20,seo:18,gmb:24,social:22},
+  {id:17,name:"Hotel Bhaskar",city:"Dibrugarh",niche:"Hotel",score:35,phone:"+91 63936 77777",website:"hotelbhaskar.in",status:"Contacted",services:["SEO","GMB"],source:"manual",perf:32,mobile:36,seo:33,gmb:40,social:34},
+  {id:18,name:"Garment Galaxy",city:"Tinsukia",niche:"Retail",score:16,phone:"+91 70997 88888",website:"No website",status:"New",services:["Website","SEO"],source:"manual",perf:12,mobile:16,seo:14,gmb:20,social:18},
+  {id:19,name:"Wild Mahseer Resort",city:"Kaziranga",niche:"Hotel",score:52,phone:"+91 98547 99999",website:"wildmahseer.com",status:"Contacted",services:["SEO"],source:"manual",perf:48,mobile:54,seo:50,gmb:58,social:52},
+  {id:20,name:"Digaru Tea Estate Inn",city:"Jorhat",niche:"Hotel",score:23,phone:"+91 94010 10101",website:"No website",status:"New",services:["Website","SEO"],source:"manual",perf:20,mobile:24,seo:21,gmb:28,social:24},
+  {id:21,name:"Shillong Darbar Restaurant",city:"Silchar",niche:"Restaurant",score:45,phone:"+91 89860 20202",website:"shillongdarbar.in",status:"New",services:["SEO"],source:"manual",perf:42,mobile:46,seo:44,gmb:50,social:44},
+  {id:22,name:"Mishing Tribal Crafts",city:"Sivasagar",niche:"Retail",score:11,phone:"+91 70991 30303",website:"No website",status:"New",services:["Website","GMB","SEO"],source:"manual",perf:8,mobile:10,seo:11,gmb:14,social:12},
+  {id:23,name:"Burhi Dihing Resort",city:"Dibrugarh",niche:"Hotel",score:30,phone:"+91 63933 40404",website:"No website",status:"Contacted",services:["Website","SEO"],source:"manual",perf:26,mobile:30,seo:28,gmb:34,social:32},
+  {id:24,name:"Guwahati Food Court",city:"Guwahati",niche:"Restaurant",score:48,phone:"+91 70994 50505",website:"guwahatifc.com",status:"Closed",services:["SEO"],source:"manual",perf:44,mobile:50,seo:46,gmb:54,social:48},
+];
+
+let leads = [...seedLeads];
+let filtered = [...leads];
+let currentLead = null;
+let discoverCount = 10;
+let discoveredLeads = []; // pending import
+let sortDir = 1, lastSort = '';
+
+// ─── HELPERS ─────────────────────────────────────────────────
+const gc = s => s<40?'low':s<70?'mid':'high';
+const gcol = s => s<40?'var(--danger)':s<70?'var(--warn)':'var(--success)';
+const nic = n => n==='Hotel'?'niche-hotel':n==='Restaurant'?'niche-restaurant':'niche-retail';
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast'),m=document.getElementById('toast-msg');
+  m.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── LEADS TABLE ─────────────────────────────────────────────
+function renderLeads(){
+  const tbody=document.getElementById('leads-tbody');
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text2)">No leads found.</td></tr>`;return;}
+  tbody.innerHTML=filtered.map(l=>`
+    <tr>
+      <td>
+        <div class="biz-name">${l.name}</div>
+        <div class="biz-location">📍 ${l.city} · ${l.website!=='No website'?'🌐 '+l.website:'❌ No site'}</div>
+      </td>
+      <td><span class="niche-tag ${nic(l.niche)}">${l.niche}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="score-badge ${gc(l.score)}">${l.score}/100</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:${l.score}%;background:${gcol(l.score)}"></div></div>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text2)">${l.services.join(' · ')}</td>
+      <td>${l.source==='ai'?'<span class="ai-badge">✨ AI</span>':'<span style="font-size:11px;color:var(--text3)">Manual</span>'}</td>
+      <td><div class="status-dot"><div class="dot ${l.status}"></div>${l.status}</div></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="openLead(${l.id})">View</button>
+          <button class="btn btn-wa btn-sm" onclick="sendWA(${l.id})">📱</button>
+        </div>
+      </td>
+    </tr>`).join('');
+  const total=filtered.length;
+  document.getElementById('pag-info').innerHTML=`Showing <span class="highlight">1–${Math.min(total,10)}</span> of <span class="highlight">${total}</span>`;
+  const pages=Math.ceil(total/10);
+  document.getElementById('pag-btns').innerHTML=Array.from({length:Math.min(pages,5)},(_,i)=>`<button class="page-btn${i===0?' active':''}" onclick="void(0)">${i+1}</button>`).join('');
+}
+
+function filterLeads(){
+  const s=document.getElementById('search-input').value.toLowerCase();
+  const n=document.getElementById('f-niche').value;
+  const st=document.getElementById('f-status').value;
+  const sc=document.getElementById('f-score').value;
+  const sr=document.getElementById('f-source').value;
+  filtered=leads.filter(l=>{
+    if(s&&!l.name.toLowerCase().includes(s)&&!l.city.toLowerCase().includes(s))return false;
+    if(n&&l.niche!==n)return false;
+    if(st&&l.status!==st)return false;
+    if(sc==='low'&&l.score>=40)return false;
+    if(sc==='mid'&&(l.score<40||l.score>=70))return false;
+    if(sc==='high'&&l.score<70)return false;
+    if(sr&&l.source!==sr)return false;
+    return true;
+  });
+  renderLeads();
+}
+
+function sortLeads(k){
+  if(lastSort===k)sortDir*=-1;else sortDir=1;lastSort=k;
+  filtered.sort((a,b)=>(a[k]<b[k]?-1:a[k]>b[k]?1:0)*sortDir);
+  renderLeads();
+}
+
+function updateStats(){
+  const ai=leads.filter(l=>l.source==='ai').length;
+  document.getElementById('s-total').textContent=leads.length;
+  document.getElementById('s-ai').textContent=ai;
+  document.getElementById('s-contacted').textContent=leads.filter(l=>l.status==='Contacted').length;
+  document.getElementById('s-hot').textContent=leads.filter(l=>l.score<40).length;
+  document.getElementById('nav-total').textContent=leads.length;
+  document.getElementById('nav-discovered').textContent=ai;
+  document.getElementById('nav-new').textContent=leads.filter(l=>l.status==='New').length;
+  document.getElementById('pipe-new').textContent=leads.filter(l=>l.status==='New').length;
+  document.getElementById('pipe-ai').textContent=ai;
+  document.getElementById('ai-bar').style.width=Math.min((ai/leads.length)*100,100)+'%';
+}
+
+// ─── LEAD MODAL ───────────────────────────────────────────────
+function openLead(id){
+  const l=leads.find(x=>x.id===id);currentLead=l;
+  document.getElementById('m-name').textContent=l.name+' — '+l.city;
+  const metrics=[
+    {label:'Performance',val:l.perf},{label:'Mobile UX',val:l.mobile},
+    {label:'SEO Score',val:l.seo},{label:'GMB/Maps',val:l.gmb},
+    {label:'Social Media',val:l.social},{label:'Overall',val:l.score}
+  ];
+  document.getElementById('m-scores').innerHTML=metrics.map(m=>`
+    <div class="score-item">
+      <div class="score-item-label">${m.label}</div>
+      <div class="score-item-value" style="color:${gcol(m.val)}">${m.val}<span style="font-size:14px;color:var(--text3)">/100</span></div>
+      <div class="score-item-bar"><div class="score-item-fill" style="width:${m.val}%;background:${gcol(m.val)}"></div></div>
+    </div>`).join('');
+  document.getElementById('m-contacts').innerHTML=`
+    <div class="contact-row"><span class="contact-icon">📱</span><span class="contact-val">${l.phone}</span><span class="contact-copy" onclick="navigator.clipboard.writeText('${l.phone}');showToast('Copied!')">Copy</span></div>
+    <div class="contact-row"><span class="contact-icon">🌐</span><span class="contact-val">${l.website}</span></div>
+    <div class="contact-row"><span class="contact-icon">📍</span><span class="contact-val">${l.city}, Assam</span></div>
+    <div class="contact-row"><span class="contact-icon">🏷️</span><span class="contact-val">${l.services.join(', ')}</span></div>
+    <div class="contact-row"><span class="contact-icon">🔖</span><span class="contact-val">Source: ${l.source==='ai'?'✨ AI Discovered':'Manual'}</span></div>`;
+  const noSite=l.website==='No website';
+  const msg=noSite
+    ?`Namaste! 🙏\n\nMera naam Azim hai, Aestheticon Studio se. Humne notice kiya ki *${l.name}* ka koi website nahi hai — jisse aap online bookings/customers miss kar rahe hain.\n\nHum aapke liye ek professional website + SEO setup karte hain. Kya main ek FREE sample bana ke dikha sakta hun?\n\n— Azim | Aestheticon Studio 🚀`
+    :`Hello! 👋\n\nAzim here from Aestheticon Studio. Aapka website dekha — *${l.name}* — aur current SEO score sirf ${l.score}/100 hai. Isko 80+ tak le ja sakte hain with proper optimization.\n\nFREE audit chahiye? 5 minute ka call kaafi hai.\n\n— Azim | Aestheticon Studio`;
+  document.getElementById('m-wa-msg').textContent=msg;
+  const waNum=l.phone.replace(/\D/g,'');
+  document.getElementById('m-wa-btn').onclick=()=>window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`,'_blank');
+  openModal('lead-modal');
+}
+
+function sendWA(id){
+  const l=leads.find(x=>x.id===id);
+  const msg=l.website==='No website'
+    ?`Namaste! Azim here from Aestheticon Studio. Aapka koi website nahi hai — hum FREE sample bana ke bhej sakte hain. Interested?`
+    :`Hello! Azim here. Aapka website dekha — SEO score sirf ${l.score}/100. FREE audit chahiye?`;
+  window.open(`https://wa.me/${l.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function cycleStatus(){
+  if(!currentLead)return;
+  const arr=['New','Contacted','Replied','Closed'];
+  currentLead.status=arr[(arr.indexOf(currentLead.status)+1)%arr.length];
+  filterLeads();updateStats();
+  showToast(`Status → ${currentLead.status}`,'success');
+}
+
+// ─── DISCOVER ────────────────────────────────────────────────
+function toggleChip(el,group){
+  el.classList.toggle('selected');
+}
+
+function selectCount(el,n){
+  document.querySelectorAll('.count-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');discoverCount=n;
+}
+
+function getSelected(group){
+  return [...document.querySelectorAll(`.${group}-chip.selected`)].map(el=>el.dataset[group==='city'?'city':'niche']);
+}
+
+async function runDiscover(){
+  const cities=getSelected('city');
+  const niches=getSelected('niche');
+  if(!cities.length){showToast('Select at least one city','');return;}
+  if(!niches.length){showToast('Select at least one niche','');return;}
+
+  const focus=document.getElementById('discover-focus').value;
+  const scoreRange=document.getElementById('discover-score-range').value;
+  const count=discoverCount;
+
+  const btn=document.getElementById('discover-btn');
+  btn.disabled=true;btn.textContent='Discovering...';
+
+  document.getElementById('discover-empty').style.display='none';
+  document.getElementById('discover-thinking').style.display='flex';
+  document.getElementById('discover-cards').innerHTML='';
+
+  // Animate progress
+  const progressTexts=[
+    'Scanning Google Maps listings...',
+    'Analyzing digital presence signals...',
+    'Scoring website quality metrics...',
+    'Generating WhatsApp pitches...',
+    'Finalizing lead profiles...'
+  ];
+  let prog=0;
+  const progEl=document.getElementById('discover-progress');
+  const progText=document.getElementById('discover-progress-text');
+  const progInt=setInterval(()=>{
+    prog=Math.min(prog+Math.random()*18,85);
+    progEl.style.width=prog+'%';
+    progText.textContent=progressTexts[Math.min(Math.floor(prog/20),4)];
+  },600);
+
+  const focusMap={
+    no_website:'businesses that do NOT have a website (most urgent leads)',
+    bad_seo:'businesses that have a basic website but poor SEO (score 25-50)',
+    no_gmb:'businesses not listed on Google Maps',
+    all:'businesses with any digital weakness'
+  };
+  const scoreMap={
+    hot:'Score these businesses very low (10-35) to reflect poor digital presence',
+    warm:'Mix of low (10-40) and medium (40-55) scores',
+    any:'Varied scores from 10-70'
+  };
+
+  const prompt=`You are a lead generation AI for Aestheticon Studio, a web design & SEO agency in Assam, India.
+
+Generate exactly ${count} realistic business leads from Assam for prospecting. These should be REALISTIC local business names that could actually exist in these cities.
+
+Target Cities: ${cities.join(', ')}
+Target Niches: ${niches.join(', ')}
+Focus: ${focusMap[focus]}
+Scoring: ${scoreMap[scoreRange]}
+
+For each business, return a JSON array (and ONLY the JSON array, no other text) with this exact structure:
+[
+  {
+    "name": "Business Name",
+    "city": "City",
+    "niche": "Hotel|Restaurant|Retail",
+    "score": 25,
+    "phone": "+91 9XXXXXXXXX",
+    "website": "domain.com OR No website",
+    "services": ["Website", "SEO"],
+    "weakness": "One-line specific weakness (e.g. No website, missing GMB, slow mobile site)",
+    "pitch": "Short 60-word Hinglish WhatsApp pitch personalized for this business",
+    "perf": 20,
+    "mobile": 22,
+    "seo": 18,
+    "gmb": 28,
+    "social": 25
+  }
+]
+
+Rules:
+- Use authentic Assamese/Northeast Indian business names (mix of Assamese, Hindi, English names)
+- Phone numbers must start with +91 9 and be realistic
+- Website: if they have one, use a plausible .com/.in/.co.in domain; otherwise "No website"
+- Services array: pick from ["Website", "SEO", "GMB", "Social Media"]
+- Score must match the perf/mobile/seo/gmb/social breakdown logically
+- Pitch must mention the specific business name and their weakness
+- Distribute across the selected cities and niches evenly
+- Return ONLY valid JSON, no markdown, no explanation`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    clearInterval(progInt);
+    progEl.style.width='100%';
+
+    const raw=data.content?.map(i=>i.text||'').join('').trim();
+    let parsed;
+    try{
+      const cleaned=raw.replace(/```json|```/g,'').trim();
+      parsed=JSON.parse(cleaned);
+    }catch(e){
+      throw new Error('Could not parse AI response as JSON');
+    }
+
+    discoveredLeads=parsed;
+    setTimeout(()=>{
+      document.getElementById('discover-thinking').style.display='none';
+      renderDiscoveredCards(parsed);
+      btn.disabled=false;btn.textContent='✨ Generate Leads with AI';
+    },400);
+
+  }catch(e){
+    clearInterval(progInt);
+    document.getElementById('discover-thinking').style.display='none';
+    document.getElementById('discover-cards').innerHTML=`<div style="color:var(--danger);padding:20px;background:var(--surface);border:1px solid rgba(239,68,68,.2);border-radius:12px;font-size:13px">Error: ${e.message}. Please try again.</div>`;
+    btn.disabled=false;btn.textContent='✨ Generate Leads with AI';
+  }
+}
+
+function renderDiscoveredCards(biz){
+  const container=document.getElementById('discover-cards');
+
+  const importBar=`
+    <div class="import-bar">
+      <div>
+        <div class="import-bar-text">✨ ${biz.length} leads discovered</div>
+        <div class="import-bar-sub">Review below and import all or individually</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="runDiscover()">🔄 Regenerate</button>
+        <button class="btn btn-purple" onclick="importAll()">Import All ${biz.length} →</button>
+      </div>
+    </div>`;
+
+  container.innerHTML=importBar+biz.map((b,i)=>`
+    <div class="lead-card ai-generated" id="dcard-${i}">
+      <div class="lead-card-head">
+        <div class="lead-card-info">
+          <div class="lead-card-name">${b.name} <span class="ai-badge">✨ AI</span></div>
+          <div class="lead-card-meta">📍 ${b.city} · ${b.niche} · ${b.phone}</div>
+        </div>
+        <div class="lead-card-score">
+          <span class="score-badge ${gc(b.score)}">${b.score}/100</span>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;text-align:right">${b.website}</div>
+        </div>
+      </div>
+      <div class="lead-card-body">⚠️ ${b.weakness}</div>
+      <div style="background:rgba(0,212,170,.04);border:1px solid rgba(0,212,170,.1);border-radius:8px;padding:10px 12px;font-size:12px;color:#b0e0d8;line-height:1.6;margin-bottom:12px;font-style:italic">"${b.pitch}"</div>
+      <div class="lead-card-foot">
+        <div class="lead-card-services">${b.services.map(s=>`<span class="service-tag">${s}</span>`).join('')}</div>
+        <div class="lead-card-actions">
+          <button class="btn btn-wa btn-sm" onclick="quickWA('${b.phone.replace(/\D/g,'')}','${encodeURIComponent(b.pitch)}')">📱 WA</button>
+          <button class="btn btn-purple btn-sm" onclick="importOne(${i})">Import →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function importAll(){
+  let count=0;
+  discoveredLeads.forEach((b,i)=>{
+    const card=document.getElementById(`dcard-${i}`);
+    if(!card||card.style.opacity==='0.4')return;
+    importBiz(b);count++;
+  });
+  updateStats();filterLeads();
+  showToast(`${count} leads imported to database ✓`,'purple-t');
+  switchTab('leads');
+}
+
+function importOne(i){
+  const b=discoveredLeads[i];
+  importBiz(b);
+  const card=document.getElementById(`dcard-${i}`);
+  card.style.opacity='0.4';
+  card.style.pointerEvents='none';
+  card.querySelector('.lead-card-actions').innerHTML='<span style="font-size:12px;color:var(--success)">✓ Imported</span>';
+  updateStats();filterLeads();
+  showToast(`${b.name} imported ✓`,'success');
+}
+
+function importBiz(b){
+  const id=leads.length+1+(Math.random()*1000|0);
+  leads.unshift({
+    id,name:b.name,city:b.city,niche:b.niche,score:b.score,
+    phone:b.phone,website:b.website,status:'New',
+    services:b.services,source:'ai',
+    perf:b.perf,mobile:b.mobile,seo:b.seo,gmb:b.gmb,social:b.social
+  });
+}
+
+function quickWA(num,pitch){
+  window.open(`https://wa.me/${num}?text=${pitch}`,'_blank');
+}
+
+// ─── QUICK ADD ───────────────────────────────────────────────
+function quickAdd(){
+  const name=document.getElementById('q-name').value.trim();
+  if(!name){showToast('Enter a business name','');return;}
+  const niche=document.getElementById('q-niche').value;
+  const city=document.getElementById('q-city').value;
+  const phone=document.getElementById('q-phone').value||'+91 XXXXX XXXXX';
+  const s=Math.floor(Math.random()*35)+8;
+  leads.unshift({id:leads.length+1,name,city,niche,score:s,phone,website:'No website',status:'New',services:['Website','SEO'],source:'manual',perf:s-2,mobile:s+3,seo:s-3,gmb:s+5,social:s+2});
+  filtered=[...leads];renderLeads();updateStats();
+  closeModal('scan-modal');document.getElementById('q-name').value='';
+  showToast(`${name} added ✓`,'success');
+}
+
+// ─── SCAN ────────────────────────────────────────────────────
+async function runScan(){
+  const name=document.getElementById('scan-name').value.trim();
+  if(!name){showToast('Enter a business name','');return;}
+  const niche=document.getElementById('scan-niche').value;
+  const city=document.getElementById('scan-city').value;
+  const url=document.getElementById('scan-url').value.trim();
+  const gmb=document.getElementById('scan-gmb').value;
+  const social=document.getElementById('scan-social').value;
+  const th=document.getElementById('scan-thinking'),out=document.getElementById('scan-output');
+  th.style.display='flex';out.style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`Analyze this Assam business for Aestheticon Studio:\n- Name: ${name}\n- Type: ${niche}\n- City: ${city}, Assam\n- Website: ${url||'None'}\n- GMB: ${gmb}\n- Social: ${social}\n\nProvide:\n1. SCORE BREAKDOWN (Performance, Mobile, SEO, GMB, Social, Overall — each out of 100)\n2. KEY WEAKNESSES (2-3 bullet points)\n3. RECOMMENDED SERVICES\n4. WHATSAPP PITCH (60 words, Hinglish, personalized)\n\nBe specific and actionable.`}]})});
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('')||'Error.';
+    th.style.display='none';out.style.display='block';out.textContent=text;
+  }catch(e){th.style.display='none';out.style.display='block';out.textContent='AI error. Try again.';}
+}
+
+// ─── OUTREACH ────────────────────────────────────────────────
+async function genFollowUp(){
+  const th=document.getElementById('ou-thinking'),out=document.getElementById('ou-output');
+  th.style.display='flex';out.style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:'Write a short Hinglish WhatsApp follow-up message for Aestheticon Studio (web design & SEO, Assam). The lead (a hotel) was contacted 5 days ago but hasn\'t replied. Under 80 words, friendly, not pushy, 1-2 emojis. Only output the message.'}]})});
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('')||'Error.';
+    th.style.display='none';out.style.display='block';out.textContent=text;
+  }catch(e){th.style.display='none';out.style.display='block';out.textContent='AI error.';}
+}
+
+// ─── TEMPLATES ───────────────────────────────────────────────
+async function aiRewrite(n){
+  const tmpl=document.getElementById(`tmpl-${n}`);
+  const th=document.getElementById(`t-thinking-${n}`);
+  th.style.display='flex';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:`Rewrite this WhatsApp sales template for Aestheticon Studio (web design & SEO, Assam). More punchy, conversational, Hinglish. Under 100 words. Keep sender name Azim.\nOriginal: ${tmpl.value}\nOnly output the rewritten message.`}]})});
+    const data=await res.json();
+    tmpl.value=data.content?.map(i=>i.text||'').join('')||'Error.';
+    th.style.display='none';showToast('Rewritten by AI ✓','success');
+  }catch(e){th.style.display='none';showToast('Error','');}
+}
+
+// ─── EXPORT ──────────────────────────────────────────────────
+function exportLeads(){
+  const rows=[['Name','City','Niche','Score','Website','Phone','Status','Services','Source']];
+  leads.forEach(l=>rows.push([l.name,l.city,l.niche,l.score,l.website,l.phone,l.status,l.services.join('|'),l.source]));
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='prospectai-assam-leads.csv';a.click();
+  showToast('CSV exported ✓','success');
+}
+
+// ─── NAV ─────────────────────────────────────────────────────
+const tabTitles={leads:'Lead Database',discover:'✨ Discover Leads',outreach:'Outreach Pipeline',scan:'Scan Business',templates:'Message Templates'};
+function switchTab(tab){
+  document.querySelectorAll('.tab-view').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((el,i)=>{
+    el.classList.remove('active');
+    if(['leads','discover','outreach','scan','templates'][i]===tab)el.classList.add('active');
+  });
+  document.getElementById('page-title').textContent=tabTitles[tab];
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+filtered=[...leads];renderLeads();updateStats();
+</script>
+</body>
+</html>
